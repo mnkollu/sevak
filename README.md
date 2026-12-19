@@ -45,9 +45,9 @@ python -m sevak serve              # then open http://127.0.0.1:8000
 
 ### 4. Turn on Claude sorting
 
-1. Open https://console.anthropic.com/settings/keys, sign in, and click **Create Key**.
+1. Either install the `ant` CLI and run `ant auth login` (no key needed), or create a key at https://platform.claude.com/settings/keys.
 2. Add billing credit under **Billing** if asked (sorting a week of mail costs a few cents).
-3. Open `.env` and paste the key after `ANTHROPIC_API_KEY=`.
+3. If you made a key, paste it in `.env` after `ANTHROPIC_API_KEY=`. With `ant auth login`, leave it blank.
 4. Stop the app (Ctrl+C) and run `python -m sevak serve` again.
 
 Each email is sent to Claude once; results are cached in `data/triage_cache.json`.
