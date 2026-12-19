@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sevak inbox</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
+  h1 { font-size: 1.4rem; }
+  .accounts a { margin-right: 1rem; }
+  .msg { border-bottom: 1px solid #eee; padding: .6rem 0; }
+  .msg.unread .subject { font-weight: 600; }
+  .from, .date { color: #666; font-size: .85rem; }
+  .snippet { color: #444; font-size: .9rem; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<h1>Sevak inbox</h1>
+{% if not accounts %}
+  <p>No accounts connected yet. In Terminal run <code>python -m sevak connect personal</code>, then reload.</p>
+{% else %}
+  <p class="accounts">Accounts:
+  {% for a in accounts %}<a href="/?account={{ a }}">{{ a }}{% if a == account %} (viewing){% endif %}</a>{% endfor %}
+  </p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% for m in messages %}
+    <div class="msg {% if m.unread %}unread{% endif %}">
+      <div class="subject">{{ m.subject }}</div>
+      <div class="from">{{ m.from }} · <span class="date">{{ m.date }}</span></div>
+      <div class="snippet">{{ m.snippet }}</div>
+    </div>
+  {% else %}
+    <p>No messages in the last 7 days.</p>
+  {% endfor %}
+{% endif %}
+</body>
+</html>
