@@ -8,8 +8,8 @@ has no send function, and `tests/test_no_send.py` fails if one is ever added.
 
 ## Plan
 
-1. App skeleton and Gmail personal inbox (this step).
-2. Sort mail with Claude into "needs reply", "FYI", "ignore", with a one-line summary.
+1. App skeleton and Gmail personal inbox. (done)
+2. Sort mail with Claude into "needs reply", "FYI", "ignore", with a one-line summary. (done)
 3. Draft replies in your tone; approved drafts are saved to Gmail Drafts.
 4. Add Gmail business and Hotmail (Outlook). Later: bills and social media.
 
@@ -42,6 +42,15 @@ cp .env.example .env
 python -m sevak connect personal   # opens a browser to sign in
 python -m sevak serve              # then open http://127.0.0.1:8000
 ```
+
+### 4. Turn on Claude sorting
+
+1. Open https://console.anthropic.com/settings/keys, sign in, and click **Create Key**.
+2. Add billing credit under **Billing** if asked (sorting a week of mail costs a few cents).
+3. Open `.env` and paste the key after `ANTHROPIC_API_KEY=`.
+4. Stop the app (Ctrl+C) and run `python -m sevak serve` again.
+
+Each email is sent to Claude once; results are cached in `data/triage_cache.json`.
 
 Tokens are stored in `data/` on your Mac only and are git-ignored.
 

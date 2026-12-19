@@ -6,16 +6,28 @@
 <style>
   body { font-family: -apple-system, system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; color: #222; }
   h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 2px solid #222; padding-bottom: .2rem; }
   .accounts a { margin-right: 1rem; }
   .msg { border-bottom: 1px solid #eee; padding: .6rem 0; }
   .msg.unread .subject { font-weight: 600; }
+  .summary { color: #0b5394; font-size: .95rem; margin: .1rem 0; }
   .from, .date { color: #666; font-size: .85rem; }
   .snippet { color: #444; font-size: .9rem; }
   .error { color: #b00020; }
+  .warning { color: #8a6d00; }
+  details summary { cursor: pointer; }
 </style>
 </head>
 <body>
 <h1>Sevak inbox</h1>
+{% macro row(m) %}
+  <div class="msg {% if m.unread %}unread{% endif %}">
+    <div class="subject">{{ m.subject }}</div>
+    {% if m.summary %}<div class="summary">{{ m.summary }}</div>{% endif %}
+    <div class="from">{{ m.from }} · <span class="date">{{ m.date }}</span></div>
+    {% if not m.summary %}<div class="snippet">{{ m.snippet }}</div>{% endif %}
+  </div>
+{% endmacro %}
 {% if not accounts %}
   <p>No accounts connected yet. In Terminal run <code>python -m sevak connect personal</code>, then reload.</p>
 {% else %}
@@ -23,15 +35,22 @@
   {% for a in accounts %}<a href="/?account={{ a }}">{{ a }}{% if a == account %} (viewing){% endif %}</a>{% endfor %}
   </p>
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
-  {% for m in messages %}
-    <div class="msg {% if m.unread %}unread{% endif %}">
-      <div class="subject">{{ m.subject }}</div>
-      <div class="from">{{ m.from }} · <span class="date">{{ m.date }}</span></div>
-      <div class="snippet">{{ m.snippet }}</div>
-    </div>
+  {% if warning %}<p class="warning">{{ warning }}</p>{% endif %}
+  {% if not messages and not error %}<p>No messages in the last 7 days.</p>{% endif %}
+  {% if sorted %}
+    {% for key, label in sections %}
+      {% if key == "ignore" %}
+        <details><summary><h2 style="display:inline">{{ label }} ({{ grouped[key]|length }})</h2></summary>
+        {% for m in grouped[key] %}{{ row(m) }}{% endfor %}
+        </details>
+      {% else %}
+        <h2>{{ label }} ({{ grouped[key]|length }})</h2>
+        {% for m in grouped[key] %}{{ row(m) }}{% else %}<p>Nothing here.</p>{% endfor %}
+      {% endif %}
+    {% endfor %}
   {% else %}
-    <p>No messages in the last 7 days.</p>
-  {% endfor %}
+    {% for m in messages %}{{ row(m) }}{% endfor %}
+  {% endif %}
 {% endif %}
 </body>
 </html>

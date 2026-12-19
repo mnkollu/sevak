@@ -6,6 +6,7 @@ read and create-draft helpers only. It must never call messages.send or
 drafts.send. tests/test_no_send.py checks this.
 """
 import base64
+import html
 import json
 from email.message import EmailMessage
 from pathlib import Path
@@ -66,7 +67,7 @@ def recent_messages(account: str, max_results: int = 25, query: str = "in:inbox 
             "subject": headers.get("Subject", "(no subject)"),
             "date": headers.get("Date", ""),
             "message_id": headers.get("Message-ID", ""),
-            "snippet": msg.get("snippet", ""),
+            "snippet": html.unescape(msg.get("snippet", "")),
             "unread": "UNREAD" in msg.get("labelIds", []),
         })
     return out
