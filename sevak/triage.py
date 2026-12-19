@@ -60,9 +60,9 @@ def triage(messages: list[dict], client=None) -> list[dict]:
     todo = [m for m in messages if m["id"] not in cache]
     if todo:
         if client is None:
-            if not ANTHROPIC_API_KEY:
-                raise RuntimeError("Set ANTHROPIC_API_KEY in .env to sort mail with Claude.")
-            client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+            # Uses ANTHROPIC_API_KEY from .env if set; otherwise the SDK falls back
+            # to the sign-in saved by `ant auth login` on this machine.
+            client = anthropic.Anthropic(api_key=ANTHROPIC_API_KEY) if ANTHROPIC_API_KEY else anthropic.Anthropic()
         emails = "\n\n".join(
             f"id: {m['id']}\nfrom: {m['from']}\nsubject: {m['subject']}\npreview: {m['snippet']}"
             for m in todo
