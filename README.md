@@ -10,7 +10,7 @@ has no send function, and `tests/test_no_send.py` fails if one is ever added.
 
 1. App skeleton and Gmail personal inbox. (done)
 2. Sort mail with Claude into "needs reply", "FYI", "ignore", with a one-line summary. (done)
-3. Draft replies in your tone; approved drafts are saved to Gmail Drafts.
+3. Draft replies in your tone; approved drafts are saved to Gmail Drafts. (done)
 4. Add Gmail business and Hotmail (Outlook). Later: bills and social media.
 
 ## Setup on your Mac

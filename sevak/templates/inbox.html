@@ -14,6 +14,9 @@
   .from, .date { color: #666; font-size: .85rem; }
   .snippet { color: #444; font-size: .9rem; }
   .error { color: #b00020; }
+  .notice { background: #e6f4ea; padding: .6rem; border-radius: 6px; }
+  .actions { margin-top: .3rem; font-size: .9rem; }
+  .saved { color: #137333; }
   .warning { color: #8a6d00; }
   details summary { cursor: pointer; }
 </style>
@@ -26,6 +29,13 @@
     {% if m.summary %}<div class="summary">{{ m.summary }}</div>{% endif %}
     <div class="from">{{ m.from }} · <span class="date">{{ m.date }}</span></div>
     {% if not m.summary %}<div class="snippet">{{ m.snippet }}</div>{% endif %}
+    {% if m.category == "needs_reply" %}
+      <div class="actions">
+      {% if m.draft_status == "saved" %}<span class="saved">Draft saved in Gmail</span>
+      {% elif m.draft_status == "pending" %}<a href="/reply/{{ account }}/{{ m.id }}">Review draft</a>
+      {% else %}<a href="/reply/{{ account }}/{{ m.id }}">Draft reply</a>{% endif %}
+      </div>
+    {% endif %}
   </div>
 {% endmacro %}
 {% if not accounts %}
@@ -34,6 +44,7 @@
   <p class="accounts">Accounts:
   {% for a in accounts %}<a href="/?account={{ a }}">{{ a }}{% if a == account %} (viewing){% endif %}</a>{% endfor %}
   </p>
+  {% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
   {% if error %}<p class="error">{{ error }}</p>{% endif %}
   {% if warning %}<p class="warning">{{ warning }}</p>{% endif %}
   {% if not messages and not error %}<p>No messages in the last 7 days.</p>{% endif %}
