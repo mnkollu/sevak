@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 from sevak import triage
@@ -11,8 +12,9 @@ class FakeClient:
 
     def create(self, **kwargs):
         self.calls += 1
-        block = SimpleNamespace(type="tool_use", input={"results": self._results})
-        return SimpleNamespace(content=[block])
+        self.kwargs = kwargs
+        block = SimpleNamespace(type="text", text=json.dumps({"results": self._results}))
+        return SimpleNamespace(content=[block], stop_reason="end_turn")
 
 
 def test_triage_sorts_and_caches(tmp_path, monkeypatch):

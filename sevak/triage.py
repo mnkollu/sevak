@@ -9,7 +9,7 @@ import anthropic
 
 from .config import ANTHROPIC_API_KEY, DATA_DIR
 
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-opus-5-5"
 CATEGORIES = ["needs_reply", "fyi", "ignore"]
 CACHE_PATH = DATA_DIR / "triage_cache.json"
 
@@ -20,27 +20,25 @@ For each email choose one category:
 - ignore: newsletters, promotions, marketing, social notifications.
 Write a one-line summary (max 15 words) of what the email is about and any action or due date."""
 
-TOOL = {
-    "name": "record_triage",
-    "description": "Record the category and summary for each email.",
-    "input_schema": {
-        "type": "object",
-        "properties": {
-            "results": {
-                "type": "array",
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "id": {"type": "string"},
-                        "category": {"type": "string", "enum": CATEGORIES},
-                        "summary": {"type": "string"},
-                    },
-                    "required": ["id", "category", "summary"],
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "results": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "id": {"type": "string"},
+                    "category": {"type": "string", "enum": CATEGORIES},
+                    "summary": {"type": "string"},
                 },
-            }
-        },
-        "required": ["results"],
+                "required": ["id", "category", "summary"],
+                "additionalProperties": False,
+            },
+        }
     },
+    "required": ["results"],
+    "additionalProperties": False,
 }
 
 
@@ -69,17 +67,17 @@ def triage(messages: list[dict], client=None) -> list[dict]:
         )
         resp = client.messages.create(
             model=MODEL,
-            max_tokens=4096,
+            max_tokens=16000,
             system=SYSTEM,
-            tools=[TOOL],
-            tool_choice={"type": "tool", "name": "record_triage"},
+            output_config={"effort": "low", "format": {"type": "json_schema", "schema": SCHEMA}},
             messages=[{"role": "user", "content": f"Sort these emails:\n\n{emails}"}],
         )
-        for block in resp.content:
-            if block.type == "tool_use":
-                for r in block.input.get("results", []):
-                    if r.get("category") in CATEGORIES:
-                        cache[r["id"]] = {"category": r["category"], "summary": r["summary"]}
+        if resp.stop_reason == "refusal":
+            raise RuntimeError("Claude declined to sort this batch of mail.")
+        text = next(b.text for b in resp.content if b.type == "text")
+        for r in json.loads(text).get("results", []):
+            if r.get("category") in CATEGORIES:
+                cache[r["id"]] = {"category": r["category"], "summary": r["summary"]}
         _save_cache(cache)
     out = []
     for m in messages:
