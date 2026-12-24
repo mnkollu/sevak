@@ -7,3 +7,5 @@ google-auth-oauthlib>=1.2
 google-api-python-client>=2.150
 anthropic>=2.23
 python-multipart>=0.0.9
+msal>=1.31
+requests>=2.32

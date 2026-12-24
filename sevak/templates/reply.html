@@ -27,23 +27,23 @@
 
 {% if draft and draft.status == "pending" %}
   <h2>Your draft reply</h2>
-  <form method="post" action="/reply/{{ account }}/{{ m.id }}/approve">
+  <form method="post" action="/approve/{{ account }}/{{ m.id|urlencode }}">
     <textarea name="body">{{ draft.body }}</textarea>
     <p class="note">Edit anything you like. "Save to Gmail Drafts" does not send: you send it yourself from Gmail.</p>
     <button class="primary" type="submit">Save to Gmail Drafts</button>
   </form>
-  <form class="inline" method="post" action="/reply/{{ account }}/{{ m.id }}/write">
+  <form class="inline" method="post" action="/write/{{ account }}/{{ m.id|urlencode }}">
     <p><input type="text" name="instructions" placeholder="Rewrite with instructions, e.g. 'decline politely' or 'shorter'"></p>
     <button type="submit">Rewrite</button>
   </form>
-  <form class="inline" method="post" action="/reply/{{ account }}/{{ m.id }}/discard">
+  <form class="inline" method="post" action="/discard/{{ account }}/{{ m.id|urlencode }}">
     <button type="submit">Discard</button>
   </form>
 {% elif draft and draft.status == "saved" %}
   <p>This reply is saved in your Gmail Drafts. Open Gmail to send it.</p>
 {% else %}
   <h2>Draft a reply</h2>
-  <form method="post" action="/reply/{{ account }}/{{ m.id }}/write">
+  <form method="post" action="/write/{{ account }}/{{ m.id|urlencode }}">
     <p><input type="text" name="instructions" placeholder="Optional: what should the reply say? e.g. 'yes, Tuesday works'"></p>
     <button class="primary" type="submit">Write draft</button>
   </form>

@@ -32,14 +32,14 @@
     {% if m.category == "needs_reply" %}
       <div class="actions">
       {% if m.draft_status == "saved" %}<span class="saved">Draft saved in Gmail</span>
-      {% elif m.draft_status == "pending" %}<a href="/reply/{{ account }}/{{ m.id }}">Review draft</a>
-      {% else %}<a href="/reply/{{ account }}/{{ m.id }}">Draft reply</a>{% endif %}
+      {% elif m.draft_status == "pending" %}<a href="/reply/{{ account }}/{{ m.id|urlencode }}">Review draft</a>
+      {% else %}<a href="/reply/{{ account }}/{{ m.id|urlencode }}">Draft reply</a>{% endif %}
       </div>
     {% endif %}
   </div>
 {% endmacro %}
 {% if not accounts %}
-  <p>No accounts connected yet. In Terminal run <code>python -m sevak connect personal</code>, then reload.</p>
+  <p>No accounts connected yet. In Terminal run <code>python -m sevak connect personal</code> (Gmail) or <code>python -m sevak connect-outlook hotmail</code>, then reload.</p>
 {% else %}
   <p class="accounts">Accounts:
   {% for a in accounts %}<a href="/?account={{ a }}">{{ a }}{% if a == account %} (viewing){% endif %}</a>{% endfor %}

@@ -14,3 +14,8 @@ def test_no_send_calls():
         if FORBIDDEN.search(line)
     ]
     assert not offenders, f"Send calls found (draft-only rule): {offenders}"
+
+
+def test_outlook_never_requests_send_permission():
+    from sevak import outlook_client
+    assert not any("send" in s.lower() for s in outlook_client.SCOPES)

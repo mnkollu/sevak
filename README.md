@@ -11,7 +11,7 @@ has no send function, and `tests/test_no_send.py` fails if one is ever added.
 1. App skeleton and Gmail personal inbox. (done)
 2. Sort mail with Claude into "needs reply", "FYI", "ignore", with a one-line summary. (done)
 3. Draft replies in your tone; approved drafts are saved to Gmail Drafts. (done)
-4. Add Gmail business and Hotmail (Outlook). Later: bills and social media.
+4. Add Gmail business and Hotmail (Outlook). (done) Later: bills and social media.
 
 ## Setup on your Mac
 
@@ -53,6 +53,31 @@ python -m sevak serve              # then open http://127.0.0.1:8000
 Each email is sent to Claude once; results are cached in `data/triage_cache.json`.
 
 Tokens are stored in `data/` on your Mac only and are git-ignored.
+
+## Add more accounts
+
+### Another Gmail account (for example, Gmail business)
+
+1. In Google Cloud Console, open **Google Auth Platform > Audience** and add the other address under **Test users**.
+2. Run `python -m sevak connect business` and sign in with that account.
+   If Google says your organization blocks the app, a Google Workspace admin must allow it under
+   **Admin console > Security > API controls > App access control**.
+
+### Hotmail / Outlook.com
+
+Sevak asks Microsoft only for **Mail.ReadWrite** and **User.Read**, never **Mail.Send**, so Microsoft
+itself blocks sending from this app.
+
+1. Sign in to https://entra.microsoft.com with your Hotmail account (create a free Azure account if asked).
+2. Go to **App registrations > New registration**.
+   - Name: `Sevak`
+   - Supported account types: **Personal Microsoft accounts only**
+   - Redirect URI: platform **Public client/native (mobile & desktop)**, value `http://localhost`
+   - Click **Register**.
+3. Copy the **Application (client) ID** and paste it into `.env` after `OUTLOOK_CLIENT_ID=`.
+4. Under **API permissions > Add a permission > Microsoft Graph > Delegated permissions**, add
+   `Mail.ReadWrite` and `User.Read`. Do not add `Mail.Send`.
+5. Run `python -m sevak connect-outlook hotmail` and sign in.
 
 ## Tests
 
